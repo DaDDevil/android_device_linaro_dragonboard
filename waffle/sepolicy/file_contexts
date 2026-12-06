@@ -7,6 +7,11 @@
 /dev/block/platform/soc@0/1d84000\.ufshc/by-name/aosp_super					u:object_r:super_block_device:s0
 /dev/block/platform/soc@0/1d84000\.ufshc/by-name/aosp_userdata					u:object_r:userdata_block_device:s0
 
+# Non-destructive loop-image boot devices (WAFFLE_LOOP_BOOT=true, loop20..loop27)
+/dev/block/loop2[0-5]										u:object_r:system_block_device:s0
+/dev/block/loop26										u:object_r:metadata_block_device:s0
+/dev/block/loop27										u:object_r:userdata_block_device:s0
+
 # SM8650 rmtfs reserved memory & remoteproc (ADSP @ 6800000, CDSP @ 32300000)
 /sys/devices/platform/d7c00000\.rmtfs/rmtfs							u:object_r:sysfs_rmtfs:s0
 /sys/devices/platform/soc@0/6800000\.remoteproc							u:object_r:sysfs_remoteproc:s0

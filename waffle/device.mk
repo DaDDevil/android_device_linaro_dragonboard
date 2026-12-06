@@ -20,6 +20,11 @@ $(call inherit-product, frameworks/native/build/phone-xhdpi-6144-dalvik-heap.mk)
 include $(LOCAL_PATH)/../vendor-package-ver.mk
 $(call inherit-product, $(SRC_TARGET_DIR)/product/virtual_ab_ota.mk)
 
+# Boot mode:
+#   WAFFLE_LOOP_BOOT=true  (default) - non-destructive loop-image boot from sda15:/aosp-mainline/
+#   WAFFLE_LOOP_BOOT=false           - physical UFS partitions (super/metadata/userdata)
+WAFFLE_LOOP_BOOT ?= true
+
 # Boot from UFS using waffle-specific fstab (do not fall back to fstab.common)
 TARGET_SDCARD_BOOT := false
 TARGET_CUSTOM_FSTAB := true
@@ -29,6 +34,9 @@ WAFFLE_BOOT_HEADER_VERSION ?= 2
 ifneq ($(WAFFLE_BOOT_HEADER_VERSION), 4)
   TARGET_GENERIC_RAMDISK_MODULES := true
 endif
+
+# Pre-init ramdisk helper for non-destructive sda15 loop-image boot
+PRODUCT_PACKAGES += waffle_loop_init
 
 # dlkm_loader
 include device/linaro/dragonboard/shared/utils/dlkm_loader/device.mk
@@ -61,10 +69,16 @@ PRODUCT_PACKAGES += \
     com.android.hardware.thermal \
     android.hardware.vibrator-service.example
 
-# Fstab for OnePlus 12 mainline UFS (soc@0/1d84000.ufshc)
+# Fstab selection: non-destructive sda15 loop-image mode vs physical UFS partitions
+ifeq ($(WAFFLE_LOOP_BOOT), true)
+PRODUCT_COPY_FILES += \
+    $(LOCAL_PATH)/fstab.waffle.loop:$(TARGET_COPY_OUT_RAMDISK)/first_stage_ramdisk/fstab.waffle \
+    $(LOCAL_PATH)/fstab.waffle.loop:$(TARGET_COPY_OUT_VENDOR)/etc/fstab.waffle
+else
 PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/fstab.waffle:$(TARGET_COPY_OUT_RAMDISK)/first_stage_ramdisk/fstab.waffle \
     $(LOCAL_PATH)/fstab.waffle:$(TARGET_COPY_OUT_VENDOR)/etc/fstab.waffle
+endif
 
 # Synaptics S3910 SPI touchscreen input configuration and multitouch feature XML
 PRODUCT_COPY_FILES += \

@@ -54,4 +54,5 @@ subdirs = [
     "shared/utils/qrtr",
     "shared/utils/rmtfs",
     "shared/utils/tqftpserv",
+    "waffle/loop_init",
 ]

@@ -32,6 +32,10 @@ TARGET_BOARD_PLATFORM := waffle
 TARGET_NO_KERNEL := false
 BOARD_INCLUDE_DTB_IN_BOOTIMG := true
 
+# Non-destructive loop-image boot from sda15:/aosp-mainline/ is enabled by default.
+# Pass WAFFLE_LOOP_BOOT=false to build for physical UFS partitions instead.
+WAFFLE_LOOP_BOOT ?= true
+
 # Default to Boot Image Header v2 so the generated boot.img (Image.gz + DTB +
 # combined ramdisk) can be booted non-destructively from RAM via:
 #   fastboot boot out/target/product/waffle/boot.img
@@ -58,13 +62,21 @@ BOARD_KERNEL_CMDLINE += androidboot.boot_devices=soc@0/1d84000.ufshc
 BOARD_KERNEL_CMDLINE += androidboot.usbcontroller=a600000.usb
 BOARD_KERNEL_CMDLINE += androidboot.verifiedbootstate=orange
 BOARD_KERNEL_CMDLINE += androidboot.selinux=permissive
+ifneq ($(WAFFLE_LOOP_BOOT), true)
 BOARD_KERNEL_CMDLINE += androidboot.slot_suffix=_a
+endif
 BOARD_BOOTIMAGE_PARTITION_SIZE := 100663296
+endif
+
+ifeq ($(WAFFLE_LOOP_BOOT), true)
+BOARD_KERNEL_CMDLINE += rdinit=/system/bin/waffle_loop_init waffle.loop_boot=1
+else
+BOARD_KERNEL_CMDLINE += init=/init waffle.loop_boot=0
 endif
 
 BOARD_KERNEL_CMDLINE += earlycon console=tty0
 BOARD_KERNEL_CMDLINE += firmware_class.path=/vendor/firmware/
-BOARD_KERNEL_CMDLINE += init=/init printk.devkmsg=on
+BOARD_KERNEL_CMDLINE += printk.devkmsg=on
 BOARD_KERNEL_CMDLINE += deferred_probe_timeout=30
 BOARD_KERNEL_CMDLINE += allow_mismatched_32bit_el0
 BOARD_KERNEL_CMDLINE += clk_ignore_unused pd_ignore_unused

@@ -1,0 +1,19 @@
+// Copyright (C) 2026 The Android Open-Source Project
+// SPDX-License-Identifier: Apache-2.0
+
+package {
+    default_applicable_licenses: ["device_linaro_dragonboard_license"],
+}
+
+cc_binary {
+    name: "waffle_loop_init",
+    ramdisk: true,
+    static_executable: true,
+    stl: "none",
+    srcs: ["waffle_loop_init.c"],
+    cflags: [
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+    ],
+}

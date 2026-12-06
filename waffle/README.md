@@ -64,16 +64,49 @@ m -j$(nproc)
 
 ---
 
-## Non-Destructive Booting & Debugging (Protecting Stock ColorOS)
+## Non-Destructive Loop-Image Booting (Default, Zero Data Loss!)
 
-> **WARNING**: Do **NOT** overwrite stock `super` (`sda13`), `userdata` (`sda14`), or `metadata` (`sda10`, stock F2FS) if you want to keep your daily-driver ColorOS intact!
+By default (`WAFFLE_LOOP_BOOT ?= true`), `waffle` builds for **non-destructive loop-image boot** from `/dev/block/sda15` (`PARTNAME=rootfs`, `nura-waffle`) under `/aosp-mainline/*.img`:
+- **Zero writes** to stock ColorOS `super` (`sda13`), `metadata` (`sda10`), `userdata` (`sda14`), `misc` (`sda3`), or `boot_a`/`boot_b`.
+- **Zero repartitioning** and **zero formatting of `userdata`**.
+- `waffle_loop_init` attaches the raw images to `/dev/block/loop20`..`/dev/block/loop27` before chaining to Android `/init`.
 
-1. For dual-booting alongside stock ColorOS, create dedicated GPT partitions (`aosp_super`, `aosp_metadata`, `aosp_userdata`), copy `waffle/fstab.waffle.dualboot_example` over `waffle/fstab.waffle`, and set `BOARD_SUPER_PARTITION_METADATA_DEVICE := aosp_super` in `waffle/BoardConfig.mk` before running `m`.
-2. Boot **from RAM** without flashing `boot_a`/`boot_b`:
-   ```bash
-   fastboot boot out/target/product/waffle/boot.img
-   ```
-3. If boot hangs before ADB comes up, force-reboot back into stock ColorOS and read the preserved mainline kernel log from `ramoops@85000000`:
-   ```bash
-   adb shell su -c "cat /sys/fs/pstore/console-ramoops-0"
-   ```
+### 1. Package the Loop Bundle on Your Build Server
+
+```bash
+cd ~/aosp
+./device/linaro/dragonboard/waffle/pack-loop-bundle.sh
+# Outputs:
+#   out/target/product/waffle/waffle-aosp-loop-bundle.tar.zst (raw images + boot.img + install-on-phone.sh)
+#   out/target/product/waffle/boot.img
+```
+
+### 2. Deploy Images onto `sda15:/aosp-mainline/` on Your Phone
+
+Copy `waffle-aosp-loop-bundle.tar.zst` to your OnePlus 12 (Termux or `nura-waffle` Linux), extract it, and run as root:
+
+```bash
+mkdir -p ~/waffle-bundle && cd ~/waffle-bundle
+tar --zstd -xf /sdcard/Download/waffle-aosp-loop-bundle.tar.zst
+su -c "./install-on-phone.sh"
+# Preserves existing AOSP userdata.img & metadata.img across future updates!
+# Pass --wipe-data to recreate clean userdata.img & metadata.img.
+```
+
+### 3. Boot Non-Destructively from RAM via Fastboot
+
+```bash
+fastboot boot boot.img
+```
+
+Rebooting normally returns immediately and untouched to stock ColorOS.
+
+### Debugging Kernel / Early Init Logs via `ramoops`
+
+If boot hangs before ADB comes up, force-reboot back into stock ColorOS and read the preserved mainline kernel log from `ramoops@85000000`:
+
+```bash
+adb shell su -c "cat /sys/fs/pstore/console-ramoops-0"
+```
+
+> **Physical Partition Mode (Optional)**: To build for physical GPT partitions instead of loop images, pass `WAFFLE_LOOP_BOOT=false` (e.g., `make WAFFLE_LOOP_BOOT=false -j$(nproc)`). For dual-booting via dedicated GPT partitions (`aosp_super`/`aosp_metadata`/`aosp_userdata`), see `waffle/fstab.waffle.dualboot_example`.

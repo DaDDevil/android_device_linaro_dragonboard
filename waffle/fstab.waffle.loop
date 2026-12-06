@@ -1,0 +1,22 @@
+# Non-destructive Loop-Image Android fstab for OnePlus 12 (waffle / SM8650)
+#
+# Images live in sda15 (PARTNAME=rootfs, nura-waffle) under /aosp-mainline/*.img
+# and are attached to /dev/block/loop20..loop27 by /system/bin/waffle_loop_init
+# before Android first_stage_init runs.
+#
+# Stock ColorOS super (sda13), metadata (sda10), userdata (sda14), and misc (sda3)
+# are NEVER mounted or written in this mode.
+
+#<src>                                     <mnt_point>  <type>  <mnt_flags and options>                                      <fs_mgr_flags>
+/dev/block/loop20                          /system      erofs   ro                                                           wait,first_stage_mount
+/dev/block/loop21                          /vendor      erofs   ro                                                           wait,first_stage_mount
+/dev/block/loop22                          /system_ext  erofs   ro                                                           wait,first_stage_mount
+/dev/block/loop23                          /product     erofs   ro                                                           wait,first_stage_mount
+/dev/block/loop24                          /system_dlkm erofs   ro                                                           wait,first_stage_mount,nofail
+/dev/block/loop25                          /vendor_dlkm erofs   ro                                                           wait,first_stage_mount,nofail
+/dev/block/loop26                          /metadata    ext4    noatime,nosuid,nodev                                         wait,formattable,first_stage_mount,check
+/dev/block/loop26                          /metadata    f2fs    noatime,nosuid,nodev                                         wait,formattable,first_stage_mount,check
+/dev/block/loop27                          /data        ext4    noatime,nosuid,nodev,noauto_da_alloc,barrier=1,user_xattr    latemount,wait,check,formattable,quota
+/dev/block/loop27                          /data        f2fs    noatime,nosuid,nodev,reserve_root=32768                      latemount,wait,check,formattable,quota
+/devices/platform/soc@0/a600000.usb/*/usb* auto         auto    defaults                                                     voldmanaged=usbotg:auto
+/dev/block/zram0                           none         swap    defaults                                                     zramsize=75%

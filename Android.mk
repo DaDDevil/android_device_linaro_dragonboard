@@ -33,6 +33,7 @@ $(eval $(call declare-1p-copy-files,device/linaro/dragonboard,.sh))
 $(eval $(call declare-1p-copy-files,device/linaro/dragonboard,.xml))
 $(eval $(call declare-1p-copy-files,device/linaro/dragonboard,fstab.db845c))
 $(eval $(call declare-1p-copy-files,device/linaro/dragonboard,fstab.waffle))
+$(eval $(call declare-1p-copy-files,device/linaro/dragonboard,fstab.waffle.loop))
 
 # If some modules are built directly from this directory (not subdirectories),
 # their rules should be written here.

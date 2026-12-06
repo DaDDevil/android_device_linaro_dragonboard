@@ -1,0 +1,17 @@
+# OnePlus 12 (waffle / SM8650) specific sysfs genfscon labels
+# Note: Base sepolicy/genfs_contexts already labels soc@0/4080000.remoteproc; do NOT duplicate.
+
+genfscon sysfs /devices/platform/d7c00000.rmtfs/rmtfs						u:object_r:sysfs_rmtfs:s0
+genfscon sysfs /devices/platform/soc@0/6800000.remoteproc					u:object_r:sysfs_remoteproc:s0
+genfscon sysfs /devices/platform/soc@0/32300000.remoteproc					u:object_r:sysfs_remoteproc:s0
+
+# SM8650 / OnePlus 12 wakeup sources
+genfscon sysfs /devices/platform/gpio-keys/wakeup						u:object_r:sysfs_wakeup:s0
+genfscon sysfs /devices/platform/soc@0/a600000.usb/wakeup					u:object_r:sysfs_wakeup:s0
+genfscon sysfs /devices/platform/soc@0/c400000.spmi/spmi-0					u:object_r:sysfs_wakeup:s0
+genfscon sysfs /devices/platform/soc@0/4080000.remoteproc/wakeup				u:object_r:sysfs_wakeup:s0
+genfscon sysfs /devices/platform/soc@0/6800000.remoteproc/wakeup				u:object_r:sysfs_wakeup:s0
+genfscon sysfs /devices/platform/soc@0/32300000.remoteproc/wakeup				u:object_r:sysfs_wakeup:s0
+genfscon sysfs /devices/platform/pmic-glink/pmic_glink.power-supply.0/power_supply/qcom-battmgr-bat/wakeup	u:object_r:sysfs_wakeup:s0
+genfscon sysfs /devices/platform/pmic-glink/pmic_glink.power-supply.0/power_supply/qcom-battmgr-usb/wakeup	u:object_r:sysfs_wakeup:s0
+genfscon sysfs /devices/platform/pmic-glink/pmic_glink.power-supply.0/power_supply/qcom-battmgr-wls/wakeup	u:object_r:sysfs_wakeup:s0

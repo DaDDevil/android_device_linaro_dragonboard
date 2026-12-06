@@ -23,4 +23,9 @@
         <ctl name="WSA_RX1 Digital Volume" value="85" />
         <ctl name="WSA_CODEC_DMA_RX_0 Audio Mixer MultiMedia1" value="1" />
     </path>
+
+    <!-- Enable Secondary MI2S Speakers as default audio out for OnePlus 12 (waffle) -->
+    <path name="default_waffle">
+        <ctl name="SEC_MI2S_RX Audio Mixer MultiMedia1" value="1" />
+    </path>
 </mixer>

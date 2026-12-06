@@ -33,3 +33,9 @@ if [ -n "${HW}" ]; then
     setprop vendor.hw sm8650qrd
     exit 0
 fi
+
+HW=`/vendor/bin/cat /proc/device-tree/compatible | /vendor/bin/grep oneplus,waffle`
+if [ -n "${HW}" ]; then
+    setprop vendor.hw waffle
+    exit 0
+fi

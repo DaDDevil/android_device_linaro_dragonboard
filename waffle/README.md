@@ -18,55 +18,35 @@ This target adds mainline AOSP support for the OnePlus 12 (`oneplus,waffle`) on 
 
 ## Server Build Instructions
 
-### 1. Initialize AOSP Tree on Your Linux Build Server
+### 1. Initialize AOSP Tree & Fetch OnePlus 12 Mainline `local_manifests`
 
 ```bash
 mkdir -p ~/aosp && cd ~/aosp
 repo init -u https://android.googlesource.com/platform/manifest -b main
-repo sync -c -j$(nproc)
+
+# Fetch waffle_mainline.xml (pulls device/linaro/dragonboard, vendor/oneplus/waffle,
+# and kernel/oneplus/sm8650-mainline in one command)
+mkdir -p .repo/local_manifests
+curl -sSfL https://raw.githubusercontent.com/DaDDevil/android_manifest_oneplus_waffle-mainline/aosp-bringup/waffle_mainline.xml \
+    -o .repo/local_manifests/waffle_mainline.xml
+
+repo sync -c -j$(nproc) --force-sync
 ```
 
-### 2. Sync This Device Tree & Vendor Firmware Package
+### 2. Fetch Linaro Shared Vendor Package & Build Mainline Kernel
 
-Replace `$AOSP/device/linaro/dragonboard` with this repository (`aosp-bringup` branch), fetch the Linaro shared vendor package, and place `vendor_oneplus_waffle` (with `proprietary/firmware/` extracted from your phone) at `$AOSP/vendor/oneplus/waffle`:
+> **Important (Linux 7.4+ Rust Binder)**: Linux 7.4 removed legacy C `ANDROID_BINDER_IPC` in favor of Rust Binder (`CONFIG_ANDROID_BINDER_IPC_RUST=y`, which includes `binderfs`). Make sure `rustc`, `rust-src`, and `bindgen` (`bindgen-cli`) matching the kernel's minimum versions are installed on your build server before running `build-kernel.sh`.
 
 ```bash
 cd ~/aosp
 ./device/linaro/dragonboard/fetch-vendor-package.sh
 
-# Pull your local/pushed device_linaro_dragonboard (aosp-bringup branch)
-cd ~/aosp/device/linaro/dragonboard
-git remote add waffle <path-or-url-to-device_linaro_dragonboard>
-git fetch waffle aosp-bringup && git checkout -B aosp-bringup waffle/aosp-bringup
-
-# Copy extracted OnePlus 12 firmware tree
-rsync -a <path-to-vendor_oneplus_waffle>/ ~/aosp/vendor/oneplus/waffle/
+# Builds Image.gz, sm8650-oneplus-waffle-aosp.dtb, and *.ko into
+# device/linaro/dragonboard-kernel/waffle/
+./device/linaro/dragonboard/waffle/build-kernel.sh
 ```
 
-### 3. Build the Mainline Kernel (`op12-Mainlining`, `aosp-bringup` branch)
-
-> **Important (Linux 7.4+ Rust Binder)**: Linux 7.4 removed legacy C `ANDROID_BINDER_IPC` in favor of Rust Binder (`CONFIG_ANDROID_BINDER_IPC_RUST=y`, which includes `binderfs`). Make sure `rustc`, `rust-src`, and `bindgen` (`bindgen-cli`) matching the kernel's minimum versions are installed on your build server and pass `make ARCH=arm64 LLVM=1 rustavailable` before configuring, otherwise Kbuild will silently disable `CONFIG_RUST` and Binder.
-
-```bash
-cd <path-to-op12-Mainlining-linux>
-git checkout aosp-bringup
-
-# Verify Rust-for-Linux toolchain is ready (mandatory for Android Binder on 7.4+)
-make ARCH=arm64 LLVM=1 rustavailable
-
-make ARCH=arm64 LLVM=1 O=out-aosp waffle_aosp_defconfig
-grep -q "CONFIG_ANDROID_BINDER_IPC_RUST=y" out-aosp/.config || { echo "ERROR: Rust Binder not enabled (check make LLVM=1 rustavailable)"; exit 1; }
-make -j$(nproc) ARCH=arm64 LLVM=1 O=out-aosp Image.gz qcom/sm8650-oneplus-waffle-aosp.dtb modules
-
-# Stage kernel artifacts into AOSP prebuilt kernel directory
-KOUT=~/aosp/device/linaro/dragonboard-kernel/waffle
-mkdir -p "$KOUT"
-cp out-aosp/arch/arm64/boot/Image.gz "$KOUT/"
-cp out-aosp/arch/arm64/boot/dts/qcom/sm8650-oneplus-waffle-aosp.dtb "$KOUT/"
-find out-aosp -name '*.ko' -exec cp {} "$KOUT/" \;
-```
-
-### 4. Build AOSP for `waffle`
+### 3. Build AOSP for `waffle`
 
 ```bash
 cd ~/aosp

@@ -73,13 +73,14 @@ if ! grep -q "^CONFIG_ANDROID_BINDER_IPC_RUST=y$" "${KERNEL_OUT}/.config"; then
     exit 1
 fi
 
-echo "[*] Building Image.gz, sm8650-oneplus-waffle-aosp.dtb, and modules (-j${JOBS})..."
+echo "[*] Building Image, Image.gz, sm8650-oneplus-waffle-aosp.dtb, and modules (-j${JOBS})..."
 make -C "${KERNEL_SRC}" -j"${JOBS}" ARCH=arm64 "LLVM=${LLVM_ARG}" O="${KERNEL_OUT}" \
-    Image.gz qcom/sm8650-oneplus-waffle-aosp.dtb modules
+    Image Image.gz qcom/sm8650-oneplus-waffle-aosp.dtb modules
 
 echo "[*] Staging prebuilt kernel artifacts into ${STAGE_DIR}..."
 rm -rf "${STAGE_DIR}"
 mkdir -p "${STAGE_DIR}"
+cp -f "${KERNEL_OUT}/arch/arm64/boot/Image" "${STAGE_DIR}/"
 cp -f "${KERNEL_OUT}/arch/arm64/boot/Image.gz" "${STAGE_DIR}/"
 cp -f "${KERNEL_OUT}/arch/arm64/boot/dts/qcom/sm8650-oneplus-waffle-aosp.dtb" "${STAGE_DIR}/"
 cp -f "${KERNEL_OUT}/arch/arm64/boot/dts/qcom/sm8650-oneplus-waffle-aosp.dtb" "${STAGE_DIR}/dtb.img"

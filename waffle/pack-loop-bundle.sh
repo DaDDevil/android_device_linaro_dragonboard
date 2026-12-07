@@ -64,6 +64,12 @@ copy_raw_image "product.img"     1
 copy_raw_image "system_dlkm.img" 0
 copy_raw_image "vendor_dlkm.img" 0
 
+BOOT_HEADER_V4_UNILOADER="${BOOT_HEADER_V4_UNILOADER:-1}"
+if [ "${BOOT_HEADER_V4_UNILOADER}" = "1" ] && [ -x "${SCRIPT_DIR}/pack-uniloader-boot.sh" ] && [ -f "${PRODUCT_OUT}/ramdisk.img" ]; then
+    echo "[*] Building Header v4 uniLoader boot.img for SM8650 ABL..."
+    "${SCRIPT_DIR}/pack-uniloader-boot.sh"
+fi
+
 cp -f "${PRODUCT_OUT}/boot.img" "${STAGE_DIR}/boot.img"
 cp -f "${SCRIPT_DIR}/install-on-phone.sh" "${STAGE_DIR}/install-on-phone.sh"
 chmod +x "${STAGE_DIR}/install-on-phone.sh"

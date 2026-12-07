@@ -43,14 +43,12 @@ include device/linaro/dragonboard/shared/utils/dlkm_loader/device.mk
 PRODUCT_COPY_FILES += \
     device/linaro/dragonboard/shared/utils/dlkm_loader/dlkm_loader.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/dlkm_loader.rc
 
-# Generic TinyALSA Audio HAL (uses default_waffle path in /vendor/etc/mixer_paths.xml)
-PRODUCT_PACKAGES += audio.primary.waffle
+# Audio AIDL HAL (com.android.hardware.audio) is inherited from full.mk on Android 17+
 
-# BootControl HAL
+# BootControl AIDL HAL (Android 17 QPR2 / target-level 202504)
 PRODUCT_PACKAGES += \
-    android.hardware.boot@1.2-impl \
-    android.hardware.boot@1.2-impl.recovery \
-    android.hardware.boot@1.2-service
+    com.android.hardware.boot \
+    android.hardware.boot-service.default_recovery
 
 # Bluetooth MAC address setup
 PRODUCT_PACKAGES += bdaddr

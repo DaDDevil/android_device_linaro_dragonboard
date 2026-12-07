@@ -40,9 +40,9 @@ else ifeq ($(WAFFLE_GFX_MODE), mesa)
 else
   TARGET_USES_SWR := false
   TARGET_BUILD_MESA ?= true
-  PRODUCT_SOONG_NAMESPACES += external/mesa3d
 
-  # ANGLE OpenGL ES layered on top of Mesa Turnip Vulkan (Adreno 750 / gen70900)
+  # ANGLE OpenGL ES layered on top of Mesa 26.3+ Turnip Vulkan (Adreno 750 / gen70900).
+  # external/mesa3d uses root-level Soong Android.bp in Android 17 QPR2 (no soong_namespace).
   PRODUCT_PACKAGES += \
       libEGL_angle \
       libGLESv1_CM_angle \

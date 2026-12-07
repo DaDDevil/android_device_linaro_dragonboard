@@ -15,32 +15,70 @@
 #
 
 TARGET_KERNEL_DIR ?= device/linaro/dragonboard-kernel/android-$(TARGET_KERNEL_USE)
+ifeq ($(TARGET_BOOTS_16K), true)
+  ifeq ($(wildcard $(TARGET_KERNEL_DIR)/16k/),)
+    $(error 16k page size builds are not supported by your kernel version)
+  else
+    TARGET_KERNEL_DIR := $(TARGET_KERNEL_DIR)/16k/
+  endif
+endif
 TARGET_MODS := $(wildcard $(TARGET_KERNEL_DIR)/*.ko)
 
 BOARD_DO_NOT_STRIP_VENDOR_RAMDISK_MODULES := true
 BOARD_DO_NOT_STRIP_GENERIC_RAMDISK_MODULES := true
+
+# Copy driver modules in system|vendor dlkm to make sure relevant firmware
+# files in /vendor/firmware are available to load at the driver probe time
+
+# WiFi
+BOARD_VENDOR_KERNEL_MODULES := \
+  $(wildcard $(TARGET_KERNEL_DIR)/ath11k.ko) \
+  $(wildcard $(TARGET_KERNEL_DIR)/ath11k_ahb.ko) \
+  $(wildcard $(TARGET_KERNEL_DIR)/ath11k_pci.ko) \
+  $(wildcard $(TARGET_KERNEL_DIR)/ath12k.ko)
+
+# Remoteprocs
+BOARD_VENDOR_KERNEL_MODULES += \
+  $(wildcard $(TARGET_KERNEL_DIR)/smp2p.ko)
+
+# Venus
+BOARD_VENDOR_KERNEL_MODULES += \
+  $(wildcard $(TARGET_KERNEL_DIR)/videocc-sdm845.ko) \
+  $(wildcard $(TARGET_KERNEL_DIR)/videocc-sm8250.ko) \
+  $(wildcard $(TARGET_KERNEL_DIR)/videocc-sm8550.ko)
+
+# Bluetooth
+BOARD_SYSTEM_KERNEL_MODULES := \
+  $(wildcard $(TARGET_KERNEL_DIR)/btqca.ko) \
+  $(wildcard $(TARGET_KERNEL_DIR)/hci_uart.ko) \
+  $(wildcard $(TARGET_KERNEL_DIR)/rfcomm.ko)
+
 ifeq ($(TARGET_SDCARD_BOOT), true)
-  # Do not copy UFS kernel module in vendor_dlkm.img
+  # Copy UFS driver module in vendor_dlkm
   # UFS module filename varies from ufs_qcom.ko to ufs-qcom.ko across different kernel versions
-  UFS_MODULE := $(wildcard $(TARGET_KERNEL_DIR)/ufs*qcom.ko)
+  BOARD_VENDOR_KERNEL_MODULES += $(wildcard $(TARGET_KERNEL_DIR)/ufs*qcom.ko)
 ifeq ($(TARGET_USES_GBL), true)
-  BOARD_VENDOR_RAMDISK_KERNEL_MODULES := $(filter-out $(UFS_MODULE),$(TARGET_MODS))
+  BOARD_VENDOR_RAMDISK_KERNEL_MODULES := $(filter-out $(BOARD_VENDOR_KERNEL_MODULES),$(TARGET_MODS))
 else
-  BOARD_GENERIC_RAMDISK_KERNEL_MODULES := $(filter-out $(UFS_MODULE),$(TARGET_MODS))
+  BOARD_GENERIC_RAMDISK_KERNEL_MODULES := $(filter-out $(BOARD_VENDOR_KERNEL_MODULES),$(TARGET_MODS))
 endif
 else ifeq ($(TARGET_USES_LMP), true)
     include device/linaro/dragonboard/shared/utils/dlkm_loader/vendor.modules.list.mk
     BOARD_VENDOR_KERNEL_MODULES := $(patsubst %,$(TARGET_KERNEL_DIR)/%,$(VENDOR_DLKM_KERNEL_MODULES_LIST))
     BOARD_VENDOR_RAMDISK_KERNEL_MODULES := $(patsubst %,$(TARGET_KERNEL_DIR)/%,$(VENDOR_RAMDISK_KERNEL_MODULES_LIST))
-    BOARD_SYSTEM_KERNEL_MODULES := $(filter-out $(BOARD_VENDOR_KERNEL_MODULES) $(BOARD_VENDOR_RAMDISK_KERNEL_MODULES), $(wildcard $(TARGET_KERNEL_DIR)/*.ko))
+    BOARD_SYSTEM_KERNEL_MODULES += $(filter-out $(BOARD_VENDOR_KERNEL_MODULES) $(BOARD_VENDOR_RAMDISK_KERNEL_MODULES), $(wildcard $(TARGET_KERNEL_DIR)/*.ko))
 else ifeq ($(TARGET_GENERIC_RAMDISK_MODULES), true)
-  BOARD_GENERIC_RAMDISK_KERNEL_MODULES := $(TARGET_MODS)
+  BOARD_GENERIC_RAMDISK_KERNEL_MODULES := $(filter-out $(BOARD_VENDOR_KERNEL_MODULES) $(BOARD_SYSTEM_KERNEL_MODULES),$(TARGET_MODS))
 else
-  BOARD_VENDOR_RAMDISK_KERNEL_MODULES := $(TARGET_MODS)
+  BOARD_VENDOR_RAMDISK_KERNEL_MODULES := $(filter-out $(BOARD_VENDOR_KERNEL_MODULES) $(BOARD_SYSTEM_KERNEL_MODULES),$(TARGET_MODS))
 endif
 
-PRODUCT_SHIPPING_API_LEVEL := 34
+PRODUCT_SHIPPING_API_LEVEL := 36
 
+PRODUCT_SOONG_NAMESPACES += \
+    device/linaro/dragonboard
+
+ifneq ($(TARGET_DEVICE), waffle)
 # Check vendor package version
 # If you need to make changes to the vendor partition,
 # please modify the source git project here:
@@ -64,9 +102,9 @@ else
 endif
 
 PRODUCT_SOONG_NAMESPACES += \
-    device/linaro/dragonboard \
     vendor/linaro/shared/$(EXPECTED_LINARO_VENDOR_VERSION)/linux-firmware \
     vendor/linaro/shared/$(EXPECTED_LINARO_VENDOR_VERSION)/external/libpm
+endif
 
 # Dynamic partitions
 PRODUCT_BUILD_SUPER_PARTITION := true

@@ -29,9 +29,6 @@ include device/linaro/dragonboard/shared/utils/dlkm_loader/device.mk
 PRODUCT_COPY_FILES += \
     device/linaro/dragonboard/shared/utils/dlkm_loader/dlkm_loader.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/dlkm_loader.rc
 
-# Build generic Audio HAL
-PRODUCT_PACKAGES += audio.primary.db845c
-
 # BootControl HAL
 PRODUCT_PACKAGES += \
     com.android.hardware.boot \
@@ -59,10 +56,12 @@ PRODUCT_VENDOR_PROPERTIES += ro.soc.model=SDM845
 
 PRODUCT_SOONG_NAMESPACES += \
     vendor/linaro/db845c/$(EXPECTED_LINARO_VENDOR_VERSION) \
+    vendor/linaro/rb3gen2/$(EXPECTED_LINARO_VENDOR_VERSION) \
     vendor/linaro/rb5/$(EXPECTED_LINARO_VENDOR_VERSION)
 
 # Copy firmware files
 $(call inherit-product-if-exists, vendor/linaro/db845c/$(EXPECTED_LINARO_VENDOR_VERSION)/device.mk)
+$(call inherit-product-if-exists, vendor/linaro/rb3gen2/$(EXPECTED_LINARO_VENDOR_VERSION)/device.mk)
 $(call inherit-product-if-exists, vendor/linaro/rb5/$(EXPECTED_LINARO_VENDOR_VERSION)/device.mk)
 
 # Power and Thermal HAL

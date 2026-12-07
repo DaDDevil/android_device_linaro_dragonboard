@@ -25,14 +25,10 @@ include device/linaro/dragonboard/shared/utils/dlkm_loader/device.mk
 PRODUCT_COPY_FILES += \
     device/linaro/dragonboard/shared/utils/dlkm_loader/dlkm_loader.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/dlkm_loader.rc
 
-# Build generic Audio HAL
-PRODUCT_PACKAGES += audio.primary.sm8x50
-
 # BootControl HAL
 PRODUCT_PACKAGES += \
-    android.hardware.boot@1.2-impl \
-    android.hardware.boot@1.2-impl.recovery \
-    android.hardware.boot@1.2-service
+    com.android.hardware.boot \
+    android.hardware.boot-service.default_recovery
 
 # Set BT address
 PRODUCT_PACKAGES += bdaddr
@@ -50,12 +46,6 @@ PRODUCT_COPY_FILES += \
 PRODUCT_COPY_FILES += \
     device/linaro/dragonboard/shared/utils/ethaddr/ethaddr.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/ethaddr.rc \
     device/linaro/dragonboard/shared/utils/ethaddr/set_ethaddr.sh:$(TARGET_COPY_OUT_VENDOR)/bin/set_ethaddr.sh
-
-ifneq ($(TARGET_SDCARD_BOOT), true)
-PRODUCT_COPY_FILES += \
-    $(LOCAL_PATH)/fstab:$(TARGET_COPY_OUT_RAMDISK)/first_stage_ramdisk/fstab.sm8x50 \
-    $(LOCAL_PATH)/fstab:$(TARGET_COPY_OUT_VENDOR)/etc/fstab.sm8x50
-endif
 
 PRODUCT_VENDOR_PROPERTIES += \
     ro.soc.manufacturer=Snapdragon 8 Gen Devboard \
@@ -79,6 +69,17 @@ PRODUCT_PACKAGES += \
 
 TARGET_HARDWARE := sm8x50
 TARGET_KERNEL_USE ?= 6.12
+
+ifneq ($(TARGET_SDCARD_BOOT), true)
+ifeq ($(TARGET_KERNEL_USE), mainline)
+	FSTAB_NAME = fstab-mainline
+else
+	FSTAB_NAME = fstab
+endif
+PRODUCT_COPY_FILES += \
+    $(LOCAL_PATH)/$(FSTAB_NAME):$(TARGET_COPY_OUT_RAMDISK)/first_stage_ramdisk/fstab.sm8x50 \
+    $(LOCAL_PATH)/$(FSTAB_NAME):$(TARGET_COPY_OUT_VENDOR)/etc/fstab.sm8x50
+endif
 
 # Page agnostic support - will build ELF files 16K aligned,
 # which will allow 4k/16k page size aligned kernels

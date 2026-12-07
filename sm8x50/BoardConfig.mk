@@ -27,7 +27,11 @@ BOARD_KERNEL_CMDLINE += androidboot.slot_suffix=_a
 ifeq ($(TARGET_SDCARD_BOOT), true)
 BOARD_KERNEL_CMDLINE += androidboot.boot_devices=soc@0/8804000.mmc
 else
+ifeq ($(TARGET_KERNEL_USE), mainline)
+BOARD_KERNEL_CMDLINE += androidboot.boot_devices=soc@0/1d84000.ufshc
+else
 BOARD_KERNEL_CMDLINE += androidboot.boot_devices=soc@0/1d84000.ufs
+endif
 endif
 endif
 
@@ -66,7 +70,7 @@ BOARD_SUPER_PARTITION_SIZE := 4294967296 #4G
 BOARD_DB_DYNAMIC_PARTITIONS_SIZE := 4290772992 # Reserve 4M for DAP metadata
 BOARD_SEPOLICY_DIRS += device/linaro/dragonboard/shared/utils/sdcard-boot/sepolicy/
 else
-BOARD_USERDATAIMAGE_PARTITION_SIZE := 223226966016 #200+G
+BOARD_USERDATAIMAGE_PARTITION_SIZE := 223226953728 #200+G
 BOARD_FLASH_BLOCK_SIZE := 131072
 # Super partition
 BOARD_SUPER_PARTITION_SIZE := 6442450944 #6GB

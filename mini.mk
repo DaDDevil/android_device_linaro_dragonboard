@@ -24,7 +24,6 @@ PRODUCT_PACKAGES += \
     android.hidl.allocator@1.0-service \
     android.system.suspend-service \
     com.android.i18n \
-    com.android.runtime \
     keystore2 \
     init_vendor \
     libstatshidl \

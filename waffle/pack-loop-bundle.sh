@@ -77,7 +77,7 @@ chmod +x "${STAGE_DIR}/install-on-phone.sh"
 if command -v zstd >/dev/null 2>&1; then
     ARCHIVE="${PRODUCT_OUT}/waffle-aosp-loop-bundle.tar.zst"
     echo "[*] Compressing ${ARCHIVE}..."
-    tar -C "${STAGE_DIR}" -cf - . | zstd -T0 -3 -o "${ARCHIVE}"
+    tar -C "${STAGE_DIR}" -cf - . | zstd -f -T0 -3 -o "${ARCHIVE}"
 else
     ARCHIVE="${PRODUCT_OUT}/waffle-aosp-loop-bundle.tar.gz"
     echo "[*] Compressing ${ARCHIVE}..."

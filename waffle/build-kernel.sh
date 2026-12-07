@@ -43,8 +43,13 @@ if [ ! -d "${KERNEL_SRC}" ]; then
 fi
 
 CLANG_BIN="clang"
+STRIP_BIN="llvm-strip"
 if [[ "${LLVM_ARG}" == -* ]]; then
     CLANG_BIN="clang${LLVM_ARG}"
+    STRIP_BIN="llvm-strip${LLVM_ARG}"
+fi
+if ! command -v "${STRIP_BIN}" >/dev/null 2>&1; then
+    STRIP_BIN="llvm-strip"
 fi
 
 echo "[*] AOSP root : ${AOSP_ROOT}"
@@ -79,6 +84,10 @@ cp -f "${KERNEL_OUT}/arch/arm64/boot/Image.gz" "${STAGE_DIR}/"
 cp -f "${KERNEL_OUT}/arch/arm64/boot/dts/qcom/sm8650-oneplus-waffle-aosp.dtb" "${STAGE_DIR}/"
 cp -f "${KERNEL_OUT}/arch/arm64/boot/dts/qcom/sm8650-oneplus-waffle-aosp.dtb" "${STAGE_DIR}/dtb.img"
 find "${KERNEL_OUT}" -name '*.ko' -exec cp -f {} "${STAGE_DIR}/" \;
+if command -v "${STRIP_BIN}" >/dev/null 2>&1; then
+    echo "[*] Stripping debug info from staged modules with ${STRIP_BIN} --strip-debug..."
+    find "${STAGE_DIR}" -maxdepth 1 -name '*.ko' -print0 | xargs -0 -P "${JOBS}" -n 16 "${STRIP_BIN}" --strip-debug
+fi
 
 KO_COUNT="$(find "${STAGE_DIR}" -maxdepth 1 -name '*.ko' | wc -l)"
 echo "[*] Done! Staged Image.gz, sm8650-oneplus-waffle-aosp.dtb (and dtb.img), and ${KO_COUNT} kernel modules."

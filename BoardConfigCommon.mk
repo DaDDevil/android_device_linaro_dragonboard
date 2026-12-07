@@ -55,6 +55,9 @@ BOARD_SEPOLICY_DIRS += \
     device/linaro/dragonboard/sepolicy \
     system/bt/vendor_libs/linux/sepolicy
 
+SYSTEM_EXT_PRIVATE_SEPOLICY_DIRS += \
+    device/linaro/dragonboard/sepolicy_system_ext
+
 # Enable dex pre-opt to speed up initial boot
 ifeq ($(HOST_OS),linux)
   ifeq ($(WITH_DEXPREOPT),)

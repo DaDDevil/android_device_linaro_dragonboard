@@ -77,7 +77,8 @@ rm -rf "${STAGE_DIR}"
 mkdir -p "${STAGE_DIR}"
 cp -f "${KERNEL_OUT}/arch/arm64/boot/Image.gz" "${STAGE_DIR}/"
 cp -f "${KERNEL_OUT}/arch/arm64/boot/dts/qcom/sm8650-oneplus-waffle-aosp.dtb" "${STAGE_DIR}/"
+cp -f "${KERNEL_OUT}/arch/arm64/boot/dts/qcom/sm8650-oneplus-waffle-aosp.dtb" "${STAGE_DIR}/dtb.img"
 find "${KERNEL_OUT}" -name '*.ko' -exec cp -f {} "${STAGE_DIR}/" \;
 
 KO_COUNT="$(find "${STAGE_DIR}" -maxdepth 1 -name '*.ko' | wc -l)"
-echo "[*] Done! Staged Image.gz, sm8650-oneplus-waffle-aosp.dtb, and ${KO_COUNT} kernel modules."
+echo "[*] Done! Staged Image.gz, sm8650-oneplus-waffle-aosp.dtb (and dtb.img), and ${KO_COUNT} kernel modules."

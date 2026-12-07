@@ -103,8 +103,10 @@ PRODUCT_NO_BIONIC_PAGE_SIZE_MACRO := true
 # Proprietary OnePlus 12 firmware extracted from device runtime
 $(call inherit-product-if-exists, vendor/oneplus/waffle/waffle-vendor.mk)
 
-# DTB built from op12-Mainlining (aosp-bringup branch)
+# DTB built from op12-Mainlining (aosp-bringup branch).
+# Staged as dtb.img because Android 16 Soong fsgen looks up filepath.Base(dest)
+# inside filepath.Dir(src).
 PRODUCT_COPY_FILES += \
-    $(TARGET_KERNEL_DIR)/sm8650-oneplus-waffle-aosp.dtb:dtb.img
+    $(TARGET_KERNEL_DIR)/dtb.img:dtb.img
 
 include device/linaro/dragonboard/device-common.mk

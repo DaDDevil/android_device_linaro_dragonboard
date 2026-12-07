@@ -12,23 +12,55 @@ KERNEL_OUT="${KERNEL_OUT:-${AOSP_ROOT}/out/waffle-kernel}"
 STAGE_DIR="${STAGE_DIR:-${AOSP_ROOT}/device/linaro/dragonboard-kernel/waffle}"
 JOBS="${JOBS:-$(nproc)}"
 
+# Auto-select the newest installed Clang/LLVM major version (e.g. LLVM=-22)
+# unless the caller explicitly sets LLVM=...
+if [ -n "${LLVM:-}" ]; then
+    LLVM_ARG="${LLVM}"
+else
+    BEST_VER=""
+    for ver in 24 23 22 21 20 19 18; do
+        if command -v "clang-${ver}" >/dev/null 2>&1 && \
+           command -v "ld.lld-${ver}" >/dev/null 2>&1 && \
+           command -v "llvm-ar-${ver}" >/dev/null 2>&1; then
+            BEST_VER="${ver}"
+            break
+        fi
+    done
+    if [ -n "${BEST_VER}" ]; then
+        LLVM_ARG="-${BEST_VER}"
+        if [ -z "${LIBCLANG_PATH:-}" ] && [ -d "/usr/lib/llvm-${BEST_VER}/lib" ]; then
+            export LIBCLANG_PATH="/usr/lib/llvm-${BEST_VER}/lib"
+        fi
+    else
+        LLVM_ARG="1"
+    fi
+fi
+
 if [ ! -d "${KERNEL_SRC}" ]; then
     echo "ERROR: Kernel source not found at ${KERNEL_SRC}" >&2
     echo "       Sync local_manifests/waffle_mainline.xml or set KERNEL_SRC=/path/to/linux" >&2
     exit 1
 fi
 
+CLANG_BIN="clang"
+if [[ "${LLVM_ARG}" == -* ]]; then
+    CLANG_BIN="clang${LLVM_ARG}"
+fi
+
 echo "[*] AOSP root : ${AOSP_ROOT}"
 echo "[*] Kernel src: ${KERNEL_SRC}"
 echo "[*] Kernel out: ${KERNEL_OUT}"
 echo "[*] Stage dir : ${STAGE_DIR}"
+echo "[*] LLVM      : LLVM=${LLVM_ARG} ($(${CLANG_BIN} --version 2>/dev/null | head -n 1 || echo unknown))"
+echo "[*] Rust      : $(rustc --version 2>/dev/null || echo missing) | $(bindgen --version 2>/dev/null || echo bindgen-missing)"
+[ -n "${LIBCLANG_PATH:-}" ] && echo "[*] libclang  : ${LIBCLANG_PATH}"
 
 echo "[*] Checking Rust-for-Linux toolchain (required for Linux 7.4+ Rust Binder)..."
-make -C "${KERNEL_SRC}" ARCH=arm64 LLVM=1 rustavailable
+make -C "${KERNEL_SRC}" ARCH=arm64 "LLVM=${LLVM_ARG}" rustavailable
 
 mkdir -p "${KERNEL_OUT}"
 echo "[*] Configuring waffle_aosp_defconfig..."
-make -C "${KERNEL_SRC}" ARCH=arm64 LLVM=1 O="${KERNEL_OUT}" waffle_aosp_defconfig
+make -C "${KERNEL_SRC}" ARCH=arm64 "LLVM=${LLVM_ARG}" O="${KERNEL_OUT}" waffle_aosp_defconfig
 
 if ! grep -q "^CONFIG_ANDROID_BINDER_IPC_RUST=y$" "${KERNEL_OUT}/.config"; then
     echo "ERROR: CONFIG_ANDROID_BINDER_IPC_RUST=y is NOT enabled in ${KERNEL_OUT}/.config!" >&2
@@ -37,7 +69,7 @@ if ! grep -q "^CONFIG_ANDROID_BINDER_IPC_RUST=y$" "${KERNEL_OUT}/.config"; then
 fi
 
 echo "[*] Building Image.gz, sm8650-oneplus-waffle-aosp.dtb, and modules (-j${JOBS})..."
-make -C "${KERNEL_SRC}" -j"${JOBS}" ARCH=arm64 LLVM=1 O="${KERNEL_OUT}" \
+make -C "${KERNEL_SRC}" -j"${JOBS}" ARCH=arm64 "LLVM=${LLVM_ARG}" O="${KERNEL_OUT}" \
     Image.gz qcom/sm8650-oneplus-waffle-aosp.dtb modules
 
 echo "[*] Staging prebuilt kernel artifacts into ${STAGE_DIR}..."

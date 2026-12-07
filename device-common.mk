@@ -78,7 +78,7 @@ PRODUCT_SHIPPING_API_LEVEL := 36
 PRODUCT_SOONG_NAMESPACES += \
     device/linaro/dragonboard
 
-ifneq ($(TARGET_DEVICE), waffle)
+ifneq ($(TARGET_HARDWARE), waffle)
 # Check vendor package version
 # If you need to make changes to the vendor partition,
 # please modify the source git project here:
